@@ -1,0 +1,6 @@
+{
+  "name": "rattle_chacha_formal",
+  "mounts": {
+    "std": "../.antt-std"
+  }
+}

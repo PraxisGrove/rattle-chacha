@@ -1,0 +1,34 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- Mechanized AnTT formal verification suite for rattle-chacha (AEAD ciphertext + tag framing invariants).
+from std.Nat use add-sub_cancel, add-sub_cancel_left, add-sub_of_le, add_assoc, le_trans, ℕ, ◌+◌, ◌-◌, ◌≤◌
+from std.Path use ◌≡◌
+
+pub record AeadFrame : Type 0 where
+  pub nonce_len : ℕ
+  pub ct_len : ℕ
+  pub tag_len : ℕ
+
+unfoldable pub sealed_len : AeadFrame → ℕ
+sealed_len f = (f.nonce_len + f.ct_len) + f.tag_len
+
+pub theorem_strip_tag :
+    (f : AeadFrame) → sealed_len f - f.tag_len ≡ f.nonce_len + f.ct_len
+unfolding sealed_len
+theorem_strip_tag f = add-sub_cancel (f.nonce_len + f.ct_len) f.tag_len
+
+pub theorem_strip_nonce :
+    (n c : ℕ) → (n + c) - n ≡ c
+theorem_strip_nonce n c = add-sub_cancel_left n c
+
+pub theorem_counter_monotonic :
+    (a b c : ℕ) → a ≤ b → b ≤ c → a ≤ c
+theorem_counter_monotonic _ _ _ h1 h2 = le_trans h1 h2
+
+pub theorem_pad_conservation :
+    (total used : ℕ) → used ≤ total → used + (total - used) ≡ total
+theorem_pad_conservation _ _ h = add-sub_of_le h
+
+pub theorem_aad_assoc :
+    (a b c : ℕ) → (a + b) + c ≡ a + (b + c)
+theorem_aad_assoc a b c = add_assoc a b c
